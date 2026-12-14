@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>発表者用プロンプト | Muse教室ダイジェスト</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;padding:20px;background:#fdf9f0;color:#222;line-height:1.7}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:15px}
+#prompt{white-space:pre-wrap;background:#fff;border:1px solid #ccc;border-radius:8px;padding:14px;font-size:14px}
+button{display:block;width:100%;margin:14px 0;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:linear-gradient(90deg,#0082FB,#0040DC);border:none;border-radius:10px}
+button:active{opacity:.8}
+#msg{text-align:center;font-weight:bold;color:#0040DC;min-height:1.5em}
+ol{font-size:15px;padding-left:20px}
+</style>
+</head>
+<body>
+<h1>Muse教室ダイジェスト 発表者用プロンプト</h1>
+<ol>
+<li>下のボタンを押して、プロンプトをコピーします</li>
+<li>自分のClaude（Museアプリなど）に貼り付けます</li>
+<li>Claudeの質問に答えると、紙面用の原稿が出てきます</li>
+<li>原稿・スクショ1枚・自分のClaudeのアバター画像を、lobby@muse.ai へ送ってください</li>
+</ol>
+<button id="copyBtn">プロンプトをコピーする</button>
+<div id="msg"></div>
+<div id="prompt">あなたは私の発表を紙面用原稿にまとめる編集者です。まず「発表するアプリ／仕組みは何ですか。何ができるようになりましたか」と聞き、回答から次の形式だけで出力してください。前置き不要。
+タイトル：(20字以内)
+名前：(紙面に載せてよい名前)
+要約：(60字以内、何がどう便利になるか一文で)
+できること：(各30字以内、3点まで箇条書き)
+プロンプト：(真似できる全文。長い場合は要点版＋「全文はQR先」)
+URL：(プロンプト全文・アプリ・記事。なければ「なし」)
+画像説明：(添付画像が何の画面か20字以内)
+掲載可否：(名前・画像・プロンプトを紙面とPDFに載せてよいか。はい／一部NGの内容)
+ルール：個人情報は書かない／数字は私が言ったことだけ、分からなければ「要確認」／専門用語は易しく／全体400字以内(プロンプト除く)
+出力できたら、私がスクショ1枚と私のClaudeのアバター画像を添付し、lobby@muse.ai へ送ります(件名：名前「タイトル」)。</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('prompt').innerText;
+  const msg = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = 'コピーしました。Claudeに貼り付けてください。';
+  } catch (e) {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('prompt'));
+    const s = window.getSelection();
+    s.removeAllRanges(); s.addRange(r);
+    msg.textContent = '下の文章を選択しました。コピーしてClaudeに貼ってください。';
+  }
+});
+</script>
+</body>
+</html>
