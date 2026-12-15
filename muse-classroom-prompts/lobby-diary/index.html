@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ロビーさんのプロンプト「私ダイアリーで家族新聞を毎朝」 | Muse教室ダイジェスト</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;padding:20px;background:#fdf9f0;color:#222;line-height:1.7}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:15px}
+#prompt{white-space:pre-wrap;background:#fff;border:1px solid #ccc;border-radius:8px;padding:14px;font-size:14px}
+button{display:block;width:100%;margin:14px 0;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:linear-gradient(90deg,#0082FB,#0040DC);border:none;border-radius:10px}
+button:active{opacity:.8}
+#msg{text-align:center;font-weight:bold;color:#0040DC;min-height:1.5em}
+ol{font-size:15px;padding-left:20px}
+.meta{font-size:15px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<h1>「私ダイアリーで家族新聞を毎朝」</h1>
+<p class="meta">発表者：ロビー さん（第3回 Muse勉強会 Muse教室ダイジェスト）</p>
+<p>この発表で使ったプロンプトの全文です。真似してみたい方は、コピーして自分のClaude（Muse）に貼って使ってください。</p>
+<ol>
+<li>下のボタンを押して、プロンプトをコピーします</li>
+<li>自分のClaude（Museアプリなど）に貼り付けます</li>
+<li>「（紙名）」のところは、自分の新聞の名前に書き換えてください</li>
+</ol>
+<button id="copyBtn">プロンプトをコピーする</button>
+<div id="msg"></div>
+<div id="prompt">うちの家族の日刊新聞を作ってください。名前は「（紙名）」です。
+形式はA4縦2ページの新聞スタイルで、毎朝、前日の出来事をまとめてください。
+素材は、私が渡す写真と、その日の出来事についての私の話だけを使ってください。
+ルールは次の通りです。
+・主役は家族の行動と出来事です。あなたの調査や作業の話は記事にしないでください。
+・写真・発言・日付を作らないでください。分からないことは書かず、足りない点は納品メモで教えてください。
+・対象日の素材だけを使い、別の日の話題を混ぜないでください。
+・定番欄として「昨日のやりたいこと」と「昨日のアイデア」を毎号入れてください。
+・健康の数値など、本人だけが見るべき情報は紙面に載せないでください。
+・印刷は自動でしないでください。まずPDFで見せてください。
+まずは昨日の分で試作を1号作ってください。</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('prompt').innerText;
+  const msg = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = 'コピーしました。Claudeに貼り付けてください。';
+  } catch (e) {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('prompt'));
+    const s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    msg.textContent = 'プロンプト全体を選択しました。そのままコピーしてください。';
+  }
+});
+</script>
+</body>
+</html>
