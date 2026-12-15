@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>しゅうまいさんのプロンプト「スマホ使用時間監視官」 | Muse教室ダイジェスト</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;padding:20px;background:#fdf9f0;color:#222;line-height:1.7}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:15px}
+#prompt{white-space:pre-wrap;background:#fff;border:1px solid #ccc;border-radius:8px;padding:14px;font-size:14px}
+button{display:block;width:100%;margin:14px 0;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:linear-gradient(90deg,#0082FB,#0040DC);border:none;border-radius:10px}
+button:active{opacity:.8}
+#msg{text-align:center;font-weight:bold;color:#0040DC;min-height:1.5em}
+ol{font-size:15px;padding-left:20px}
+.meta{font-size:15px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<h1>「スマホ使用時間監視官」</h1>
+<p class="meta">発表者：しゅうまい さん（第3回 Muse勉強会 Muse教室ダイジェスト）</p>
+<p>この発表で使ったプロンプトの全文です。真似してみたい方は、コピーして自分のMuseに貼って使ってください。</p>
+<ol>
+<li>下のボタンを押して、プロンプトをコピーします</li>
+<li>自分のMuseに貼り付けます</li>
+<li>自分の使い方に合わせて、内容を書き換えてください</li>
+</ol>
+<button id="copyBtn">プロンプトをコピーする</button>
+<div id="msg"></div>
+<div id="prompt">Android 17（API 37）向けに、特定のアプリの使用時間を監視して残り時間をオーバーレイ表示し、使い過ぎを防ぐKotlinアプリ（Jetpack Compose製）のプロジェクト一式を作成してください。
+外部サードパーティライブラリ（RoomやGsonなど）は追加せず、Android SDK標準APIとJetpack Composeのみで完結させ、そのままAndroid Studioでビルド・実行できる完全なコードとリソースファイルを出力してください。
+
+### 1. アプリ基本情報・ネーミング
+- パッケージ名: `app.screentimewatcher`
+- SDKバージョン: `compileSdk = 37`, `targetSdk = 37`, `minSdk = 33`
+- 表示名（`values-ja/strings.xml` と `values/strings.xml` で分離）:
+  - 日本語ホーム画面アイコン名（`app_name`）: `時間監視`（※4文字で見切れ防止）
+  - 日本語アプリ内トップバー名（`app_title_in_app`）: `使用時間監視官`
+  - 英語環境（デフォルト `values/strings.xml`）: `Screen Time Watcher`
+
+### 2. 監視ロジック・制限方式
+- 端末にインストールされた起動可能アプリ（`ACTION_MAIN` / `CATEGORY_LAUNCHER`、`&lt;queries&gt;` で可視性宣言）を検索・選択してリスト登録できること。
+- アプリごとに以下の設定が可能であること:
+  - 監視の有効/無効切り替え（チェックボックス）
+  - 制限時間: 1分〜120分（スライダー＋ 3 / 5 / 10 / 15 / 30 / 60分のプリセットチップ）
+  - カウント方式（2種類）:
+    1. `1回連続`: 対象アプリの使用中にカウントダウンし、別アプリやホーム画面へ5秒以上離れたら残り時間を初期値にリセットする。
+    2. `1日累計`: その日の使用時間を保存し続け、日付が変わったらリセットする（一覧から手動「本日分リセット」も可能）。
+- バックグラウンド監視:
+  - `UsageStatsManager.queryEvents()`（`ACTIVITY_RESUMED`）を `ForegroundService`（`foregroundServiceType=&quot;specialUse&quot;`）で1秒ごとに監視する。
+  - 画面オフ中・ロック画面中（`PowerManager.isInteractive` / `KeyguardManager.isKeyguardLocked`）はオーバーレイを非表示にしてカウントを停止する。
+
+### 3. オーバーレイ表示仕様（WindowManager / TYPE_APPLICATION_OVERLAY）
+背後のアプリ操作やキーボード入力を一切阻害しないよう、`FLAG_NOT_FOCUSABLE`、`FLAG_NOT_TOUCHABLE`、`FLAG_LAYOUT_IN_SCREEN`、`FLAG_LAYOUT_NO_LIMITS`、および `LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS` を設定し、以下の4レイヤーを背面から順に重ねて描画してください。
+
+1. **周辺視野暗赤ビネットフィルター（HP減少風視野狭窄）**
+   - `RadialGradient` を使い、画面中央は完全透明、外周に向かって暗赤色（内側 `rgb(175,12,22)` 〜 四隅 `rgb(38,0,6)`）になるフィルターを描画する。
+   - 残り50%未満で薄く予兆が始まり、黄色閾値・赤閾値へ進むにつれて透明円が狭まり外周が暗くなる。赤ゾーン突入時は心拍のような脈動アニメーションを行う（ON/OFF可）。
+   - **重要制約**: Android 12〜17のセキュリティ仕様による背面タッチブロック（不透明度80%超過時の操作遮断）を防ぐため、最大不透明度は必ず **72%（alpha = 184）以下** に制限すること。
+2. **残り1秒での「白光沢ガラス」ランダム粉砕演出**
+   - `remainingSeconds &lt;= 1` になった瞬間に画面全体へガラスのひび割れを描画する。
+   - 毎回異なるランダムな衝撃中心点・放射角度・折れ曲がり・分岐パターンを生成すること（シード固定にしない）。
+   - 単なる均一幅の線ではなく、衝撃中心の根元が太く先端が極細ヘアラインへ消える**可変幅テーパーポリゴンリボン**で構築し、「立体影溝 → 白光沢ガラス本体 → 氷白ハイライト芯」の3層描画＋クモの巣状同心アーク＋破片セルの微細光沢反射＋割れた瞬間の衝撃白フラッシュを描画する（白背景アプリ上でもくっきり視認できるようにする）。
+   - 割れた瞬間に衝撃バイブレーション（`VibratorManager`）と、外部音声ファイル不要で `AudioTrack` により高周波ガラス共鳴音＋ノイズバーストをリアルタイム合成再生する効果音を鳴らす（それぞれON/OFF可）。
+3. **最上端「右残り」セグメントプログレスバー**
+   - 画面最上端に太さ `2dp〜8dp`（初期 `4dp`）のバーを配置する。
+   - **右残り方式（左右反転）**: 左側が消費済み（薄いグレー）、右側（右端固定）が残り時間の色付きバーとなり、時間が進むにつれて境界線が左から右へ移動し、最後は右端に残りが見えるようにする。10%刻みの目盛り線を入れる。
+4. **極小ピルバッジ（残り分秒のみ表示）**
+   - 最上端バーのすぐ下に、アプリ名は一切表示せず「分:秒（例: `2:56`）」のみを極小カプセル型バッジで表示する。
+   - 初期位置は画面中央（50%）。設定画面から表示ON/OFF（OFF時はバー等のみ表示）と、横位置（0%〜100%）の調整ができること。
+   - **赤色になった瞬間（初期設定60秒以下）からピル内の数字が0.8秒周期で点滅**する（緑・黄のときは点滅しない）。
+
+### 4. 色変化の段階・閾値・カラーセット
+- 段階変化: 緑（通常）→ 黄色（残り割合が閾値以下、初期20%）→ 赤＆点滅（残り秒数が閾値以下、初期60秒）。
+- 閾値逆転時のメッセージ: 赤の秒数が黄色の割合換算秒数（10分基準）以上になった場合、スライダー操作自体は妨げずに警告メッセージを表示する。
+- カラーセット: 「濃い」「普通」「薄い」の3種類から選択可能にする。
+
+### 5. アプリ画面UI（高密度デザイン＆テスト機能）
+- 余白を詰めた高密度レイアウトにし、1画面で多くの登録アプリと残り時間・ミニバーを一望できるようにする。
+- ヘッダー: タイトル「使用時間監視官」＋右上に「監視ON / 停止中」スイッチ。監視対象アプリ使用中のみ下に「表示中: [アプリ名] [分:秒]」のステータス行を表示する（色名テキストは表示しない）。
+- 3タブ構成:
+  1. `監視一覧`: 有効チェック、アプリ名、モードバッジ、残り時間/設定時間、右残りミニバー、リセット/削除ボタン、右下FAB「＋」からアプリ選択ダイアログ。
+  2. `演出・バー設定`:
+     - 最上部に**実機オーバーレイ即時テストパネル**（「5秒カウント→ガラス割れ」連続テストボタンと「別の割れ目で即テスト」ボタン）。
+     - ピル表示ON/OFF、ピル横位置スライダー（右端に「中央に戻す」ボタン配置）、上端バー太さ、周辺視野フィルター設定（ON/OFF・暗さ強度・狭まり幅・脈動）、白光沢ガラス割れ設定（ON/OFF・バイブ・効果音）、黄/赤閾値スライダー（逆転警告付き）、カラーセット選択。
+  3. `権限確認`: 「使用状況へのアクセス」「他のアプリの上に重ねて表示」「バッテリー最適化の制限なし」の許可状態確認と設定画面への遷移ボタン。</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('prompt').innerText;
+  const msg = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = 'コピーしました。Museに貼り付けてください。';
+  } catch (e) {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('prompt'));
+    const s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    msg.textContent = 'プロンプト全体を選択しました。そのままコピーしてください。';
+  }
+});
+</script>
+</body>
+</html>

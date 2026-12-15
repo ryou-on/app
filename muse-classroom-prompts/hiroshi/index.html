@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiroshi ISHIZAWAさんのプロンプト「私専用展覧会イベントカレンダー」 | Muse教室ダイジェスト</title>
+<style>
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;padding:20px;background:#fdf9f0;color:#222;line-height:1.7}
+h1{font-size:20px;margin:0 0 8px}
+p{font-size:15px}
+#prompt{white-space:pre-wrap;background:#fff;border:1px solid #ccc;border-radius:8px;padding:14px;font-size:14px}
+button{display:block;width:100%;margin:14px 0;padding:16px;font-size:17px;font-weight:bold;color:#fff;background:linear-gradient(90deg,#0082FB,#0040DC);border:none;border-radius:10px}
+button:active{opacity:.8}
+#msg{text-align:center;font-weight:bold;color:#0040DC;min-height:1.5em}
+ol{font-size:15px;padding-left:20px}
+.meta{font-size:15px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<h1>「私専用展覧会イベントカレンダー」</h1>
+<p class="meta">発表者：Hiroshi ISHIZAWA さん（第3回 Muse勉強会 Muse教室ダイジェスト）</p>
+<p>この発表で使ったプロンプトの全文です。真似してみたい方は、コピーして自分のMuseに貼って使ってください。</p>
+<ol>
+<li>下のボタンを押して、プロンプトをコピーします</li>
+<li>自分のMuseに貼り付けます</li>
+<li>自分の使い方に合わせて、内容を書き換えてください</li>
+</ol>
+<button id="copyBtn">プロンプトをコピーする</button>
+<div id="msg"></div>
+<div id="prompt">instagramのフォロワーが告知している展示の情報を調査して、現在開催中、近日中に開催予定のものをピックアップして知らせてください。その際に開催場所がどの地域で絞り込めるようにしてください。</div>
+<script>
+document.getElementById('copyBtn').addEventListener('click', async () => {
+  const text = document.getElementById('prompt').innerText;
+  const msg = document.getElementById('msg');
+  try {
+    await navigator.clipboard.writeText(text);
+    msg.textContent = 'コピーしました。Museに貼り付けてください。';
+  } catch (e) {
+    const r = document.createRange();
+    r.selectNodeContents(document.getElementById('prompt'));
+    const s = window.getSelection();
+    s.removeAllRanges();
+    s.addRange(r);
+    msg.textContent = 'プロンプト全体を選択しました。そのままコピーしてください。';
+  }
+});
+</script>
+</body>
+</html>
