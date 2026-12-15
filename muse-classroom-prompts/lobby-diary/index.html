@@ -19,10 +19,10 @@ ol{font-size:15px;padding-left:20px}
 <body>
 <h1>「私ダイアリーで家族新聞を毎朝」</h1>
 <p class="meta">発表者：ロビー さん（第3回 Muse勉強会 Muse教室ダイジェスト）</p>
-<p>この発表で使ったプロンプトの全文です。真似してみたい方は、コピーして自分のClaude（Muse）に貼って使ってください。</p>
+<p>この発表で使ったプロンプトの全文です。真似してみたい方は、コピーして自分のMuseに貼って使ってください。</p>
 <ol>
 <li>下のボタンを押して、プロンプトをコピーします</li>
-<li>自分のClaude（Museアプリなど）に貼り付けます</li>
+<li>自分のMuseに貼り付けます</li>
 <li>「（紙名）」のところは、自分の新聞の名前に書き換えてください</li>
 </ol>
 <button id="copyBtn">プロンプトをコピーする</button>
@@ -44,7 +44,7 @@ document.getElementById('copyBtn').addEventListener('click', async () => {
   const msg = document.getElementById('msg');
   try {
     await navigator.clipboard.writeText(text);
-    msg.textContent = 'コピーしました。Claudeに貼り付けてください。';
+    msg.textContent = 'コピーしました。Museに貼り付けてください。';
   } catch (e) {
     const r = document.createRange();
     r.selectNodeContents(document.getElementById('prompt'));
